@@ -1,0 +1,19 @@
+torch>=2.1.0
+transformers>=4.40.0
+peft>=0.10.0
+trl>=0.8.6
+datasets>=2.18.0
+accelerate>=0.28.0
+rouge-score>=0.1.2
+sacrebleu>=2.4.3
+nltk>=3.8.1
+scipy>=1.11.0
+numpy>=1.24.0
+pandas>=2.0.0
+pyyaml>=6.0.1
+tqdm>=4.66.4
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+
+# QLoRA requires Linux + CUDA. Uncomment if using method: "qlora":
+# bitsandbytes>=0.43.1

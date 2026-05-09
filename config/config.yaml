@@ -1,0 +1,72 @@
+model:
+  # Base model to use. Options:
+  #   "gpt2", "gpt2-medium", "EleutherAI/gpt-neo-1.3B"
+  #   "meta-llama/Llama-2-7b-hf", "meta-llama/Meta-Llama-3-8B"
+  #   (Llama requires HuggingFace login and EULA acceptance — see README)
+  name: "gpt2"
+  cache_dir: "data/raw/models"
+
+training:
+  # Fine-tuning method: "lora" or "qlora"
+  # qlora requires Linux + CUDA + bitsandbytes (see requirements.txt)
+  method: "lora"
+  output_dir: "checkpoints"
+
+  # 継続学習（チェックポイント再開）: set to checkpoint dir path to resume
+  # e.g. "checkpoints/checkpoint-500"
+  resume_from_checkpoint: null
+
+  # LoRA hyperparameters
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  # Target modules (null = auto-detect by model type)
+  lora_target_modules: null
+
+  # Training hyperparameters
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  max_seq_length: 512
+
+  # Checkpointing
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 3
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+  # MMLU settings
+  mmlu_subjects: "all"   # "all" or list e.g. ["abstract_algebra", "anatomy"]
+  mmlu_split: "test"
+  mmlu_num_few_shot: 5
+
+  # Generation dataset for ROUGE/BLEU evaluation.
+  # Use "cnn_dailymail" to auto-download a 1k-sample subset.
+  # Or provide a path to your own JSONL file with "input" and "reference" fields.
+  generation_dataset: "cnn_dailymail"
+
+  # Fine-tuning dataset: JSONL with "text" field OR "input"+"output" fields.
+  finetune_dataset: null
+
+inference:
+  # null = use base model (cfg.model.name)
+  model_path: null
+  # Path to LoRA adapter dir (e.g. "checkpoints/final_adapter")
+  adapter_path: null
+  batch_size: 4
+  max_new_tokens: 128
+  temperature: 0.7
+  do_sample: false
+
+evaluation:
+  output_dir: "results"
+  run_mmlu: true
+  run_generation: false   # requires generation_dataset to exist locally
+  # Limit MMLU samples per subject for quick evaluation (null = all)
+  mmlu_max_samples: 100
